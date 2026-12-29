@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Theo dõi lịch tàu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 p-6 max-w-6xl mx-auto">
+  <h1 class="text-2xl font-bold mb-1">Bảng theo dõi lịch tàu (Logistics)</h1>
+  <p id="meta" class="text-sm text-slate-500 mb-4">Đang tải...</p>
+
+  <div class="flex gap-3 mb-4">
+    <select id="carrierFilter" class="border rounded px-3 py-2 bg-white">
+      <option value="">Tất cả hãng</option>
+    </select>
+    <input id="searchInput" placeholder="Tìm tàu / tuyến (Qingdao, Manila...)" class="border rounded px-3 py-2 bg-white flex-1" />
+  </div>
+
+  <div class="overflow-x-auto bg-white rounded shadow">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-slate-100 border-b">
+        <tr>
+          <th class="p-3">Hãng</th>
+          <th class="p-3">Tuyến</th>
+          <th class="p-3">Tàu / Chuyến</th>
+          <th class="p-3">ETD</th>
+          <th class="p-3">ETA</th>
+          <th class="p-3">Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function load() {
+      const res = await fetch('./data/schedules.json?t=' + Date.now());
+      const data = await res.json();
+      document.getElementById('meta').textContent = 'Cập nhật gần nhất: ' + (data.updated_at || '-');
+
+      const routes = Object.values(data.routes || {});
+      const carriers = [...new Set(routes.map(r => r.carrier))];
+      const sel = document.getElementById('carrierFilter');
+      carriers.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        sel.appendChild(opt);
+      });
+
+      const list = [];
+      for (const r of routes) {
+        for (const s of (r.sailings || [])) {
+          list.push({ ...r, ...s });
+        }
+      }
+
+      function render() {
+        const fc = sel.value;
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = list.filter(x =>
+          (!fc || x.carrier === fc) &&
+          (!q || `${x.carrier} ${x.label} ${x.vessel} ${x.voyage}`.toLowerCase().includes(q))
+        );
+        document.getElementById('rows').innerHTML = filtered.map(x => `
+          <tr class="border-b">
+            <td class="p-3 font-semibold">${x.carrier}</td>
+            <td class="p-3">${x.label}</td>
+            <td class="p-3">${x.vessel} / ${x.voyage}</td>
+            <td class="p-3">${x.etd}</td>
+            <td class="p-3">${x.eta}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">${x.status}</span></td>
+          </tr>
+        `).join('') || '<tr><td class="p-4 text-slate-500" colspan="6">Không có chuyến phù hợp</td></tr>';
+      }
+
+      sel.onchange = render;
+      document.getElementById('searchInput').oninput = render;
+      render();
+    }
+    load();
+  </script>
+</body>
+</html>
