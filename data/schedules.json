@@ -1,0 +1,25 @@
+{
+  "updated_at": "2026-12-29T00:30:00Z",
+  "routes": {
+    "SITC:CNTAO-VNHPH": {
+      "carrier": "SITC",
+      "pol": "CNTAO",
+      "pod": "VNHPH",
+      "label": "Qingdao - HP",
+      "status": "MANUAL_SEED",
+      "sailings": [
+        { "vessel": "SITC SHENZHEN", "voyage": "2601N", "etd": "2027-01-03", "eta": "2027-01-07" }
+      ]
+    },
+    "EMC:PHMNL-VNHPH": {
+      "carrier": "EMC",
+      "pol": "PHMNL",
+      "pod": "VNHPH",
+      "label": "Manila - Hải Phòng",
+      "status": "MANUAL_SEED",
+      "sailings": [
+        { "vessel": "EVER APEX", "voyage": "112E", "etd": "2027-01-04", "eta": "2027-01-09" }
+      ]
+    }
+  }
+}
